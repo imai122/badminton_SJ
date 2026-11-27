@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>マイS/Jリーグ 2026-27</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 試合会場で配られるマッチデー・プログラム。元気で、でも読みやすく
+   IDEA: 体育館のコートを上から見た図＝この冊子の表紙。中身は「遠征手帳」
+   PICTURE: コートライン＋飛ぶシャトルのSVGに、次の大会の日付を大きく
+   COLOUR and TYPE: コートブルー主体、白ライン、シャトルの羽根の赤をアクセント / Zen Kaku Gothic New
+   LAYOUT: 表紙 → 日程（大きな日付が左に垂れる）→ 会場ガイド → チケット → チーム名鑑 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f7fb,#07142b);--card:light-dark(#fff,#0f2140);--ink:light-dark(#0b1a33,#eef3fb);
+--mute:light-dark(#53627a,#9fb0cb);--court:#1452b8;--court2:light-dark(#0d3f91,#0a2f6e);--line:light-dark(#d9e2ef,#1f355c);
+--red:#ff4a3d;--men:light-dark(#1452b8,#7fb0ff);--women:light-dark(#c2185b,#ff8fbf)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;margin-bottom:6px}
+.lead{color:var(--mute);margin:0 0 22px}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.shuttle{animation:none!important}}
+nav.top{position:sticky;top:0;z-index:5;background:var(--court2);color:#fff;display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,10px)}
+nav.top a{flex:none;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:700;font-size:15px}
+nav.top a:hover,nav.top a:focus-visible{background:rgba(255,255,255,.15);outline:none}
+nav.top a[aria-selected=true]{background:#fff;color:var(--court2)}
+.view[hidden],header.hero[hidden]{display:none!important}
+@media(max-width:600px){nav.top a{padding:10px 11px;font-size:14px}}
+/* hero */
+.hero{background:var(--court);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;align-items:center}
+.hero .k{font-weight:700;opacity:.85;margin:0 0 10px}
+.hero h1{font-size:clamp(34px,5vw,52px);font-weight:900}
+.next{margin-top:22px;background:rgba(0,0,0,.18);border-radius:14px;padding:16px 18px}
+.next .d{font-size:clamp(30px,4.4vw,46px);font-weight:900;line-height:1}
+.next .c{font-size:15px;opacity:.9}
+.next .cd{display:inline-block;margin-top:8px;background:var(--red);border-radius:99px;padding:4px 12px;font-weight:700;font-size:14px}
+.court{width:100%;aspect-ratio:1.6/1;display:block}
+.shuttle{animation:fly 5s ease-in-out infinite alternate}
+@keyframes fly{from{transform:translate(0,0) rotate(-20deg)}to{transform:translate(300px,-40px) rotate(15deg)}}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+/* controls */
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px;align-items:center}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;color:var(--ink);font:inherit;font-weight:700;padding:0 16px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--court);color:#fff}
+select{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.chk{display:flex;align-items:center;gap:6px;min-height:44px;font-weight:700}
+.chk input{width:20px;height:20px;accent-color:var(--red)}
+/* schedule */
+.ev{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;padding:20px 0;border-top:2px solid var(--ink)}
+.ev.past{opacity:.55}
+.ev .when{font-weight:900;font-size:34px;line-height:1;white-space:nowrap}
+.ev .when small{display:block;font-size:14px;font-weight:700;color:var(--mute);margin-top:6px}
+.ev h3{font-size:22px;font-weight:900}
+.ev .vn{color:var(--mute);margin:2px 0 10px;font-size:15px}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:2px 10px;margin-left:6px;vertical-align:middle;background:var(--line)}
+.tag.now{background:var(--red);color:#fff}
+.ms{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.m{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--men);border-radius:10px;padding:8px 12px;font-size:15px}
+.m.W{border-left-color:var(--women)}
+.m .b{font-size:13px;color:var(--mute);font-weight:700}
+.m.fav{box-shadow:0 0 0 2px var(--red) inset}
+.m button{all:unset;cursor:pointer;font-weight:700;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.m button:hover{text-decoration-color:currentColor}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;font-weight:700;text-decoration:none;background:var(--card);border:1px solid var(--line);font-size:15px}
+.btn.lt{background:#0057a8;color:#fff;border-color:#0057a8}
+.btn.red{background:var(--red);color:#fff;border-color:var(--red)}
+@media(max-width:600px){.ev{grid-template-columns:1fr;gap:8px}.ev .when{font-size:28px}}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+/* venues */
+.alt{background:var(--court2);color:#fff}
+.alt .lead{color:#cfdcf3}
+.vg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.vc{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:16px}
+.vc h3{font-size:20px}
+.vc .vn{color:#cfdcf3;font-size:14px;margin:2px 0 10px}
+.vc dl{margin:0;display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:4px 8px;font-size:15px}
+.vc dt{font-weight:700;color:#ffd0cc}.vc dd{margin:0}
+.vc .btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff;min-height:40px;font-size:14px}
+/* tickets */
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:15px}
+th{background:var(--court);color:#fff;font-size:14px}
+td.n{white-space:nowrap;font-weight:900;font-variant-numeric:tabular-nums}
+.note{font-size:14px;color:var(--mute);margin-top:12px}
+/* teams */
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.tc{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--men);border-radius:12px;padding:14px 16px}
+.tc.W{border-top-color:var(--women)}
+.tc .hd{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.tc h3{font-size:19px}
+.tc .meta{font-size:14px;color:var(--mute)}
+.star{all:unset;cursor:pointer;font-size:24px;line-height:1;width:44px;height:44px;display:grid;place-items:center;border-radius:10px;color:var(--mute)}
+.star[aria-pressed=true]{color:var(--red)}
+.pl{display:flex;flex-wrap:wrap;gap:4px 6px;margin:10px 0;padding:0;list-style:none;font-size:14px}
+.pl li{background:var(--bg);border-radius:6px;padding:2px 8px}
+.tc .links .btn{min-height:40px;font-size:14px}
+.tc.hl{animation:hl 1.6s}
+@keyframes hl{0%,40%{box-shadow:0 0 0 4px var(--red)}100%{box-shadow:none}}
+.sc{font-weight:900;font-size:17px;font-variant-numeric:tabular-nums;margin:0 4px}
+.win{font-weight:900}.lose{opacity:.7}
+details{margin-top:6px;font-size:13px}summary{cursor:pointer;color:var(--mute);font-weight:700;min-height:28px}
+.rb{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:2px 8px;padding:3px 0;border-top:1px dashed var(--line)}
+.rb .w{font-weight:700}.rb .g{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mute)}
+.res{display:inline-block;background:var(--ink);color:var(--bg);border-radius:6px;padding:0 8px;font-weight:900;font-size:13px;margin-left:4px}
+.stg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:16px}
+.stg h3{font-size:18px;margin:0 0 8px}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.me td{background:color-mix(in srgb,var(--red) 12%,transparent)}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--red)}
+.pl li small{color:var(--mute);font-weight:700;margin-left:4px}
+.pl li.hot{background:color-mix(in srgb,var(--red) 16%,var(--bg))}
+.shoe{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px;margin:0 6px 4px 0}.shoe.ng{background:var(--red);color:#fff}.shoe.ok{background:color-mix(in srgb,var(--men) 18%,transparent)}.shoe.q{border:1px dashed var(--mute);color:var(--mute)}
+.vc .shoe.q{color:#cfdcf3;border-color:#cfdcf3}.vc .shoe.ok{background:rgba(255,255,255,.18)}
+.yt{background:#c4302b!important;color:#fff!important;border-color:#c4302b!important}
+.pl li{padding:0;background:none}
+a.pb{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:2px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);text-decoration:none;font-weight:700;font-size:14px}
+a.pb:hover{border-color:var(--court)}.pl li.hot a.pb{background:color-mix(in srgb,var(--red) 16%,var(--bg));border-color:var(--red)}
+.rb a.pb{min-height:28px;padding:1px 6px;font-size:13px;margin:1px 2px 1px 0}.rb .w a.pb{border-color:var(--ink)}
+#rk a.pb{background:var(--card)}
+.hg{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}
+.hc{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.hc .b{font-size:13px;color:#cfdcf3;font-weight:700}.hc .t{font-weight:700}.hc .t b{font-size:17px;margin:0 6px}
+.hc .btn{min-height:40px;font-size:14px;justify-content:center}.hc .soon{font-size:13px;color:#cfdcf3}
+.hev{margin:18px 0 8px;font-size:17px}
+.nai{font-size:11px;font-weight:900;background:#f5a623;color:#1a1200;border-radius:4px;padding:0 5px;line-height:18px}
+.pk{margin:4px 0 8px;padding:8px 12px 8px 26px;border-radius:10px;background:color-mix(in srgb,#f5a623 14%,transparent);font-size:14px}.pk li{margin:2px 0}.pk::before{content:'会場の特典・イベント';display:block;margin-left:-14px;font-weight:900;font-size:13px}
+.flag{width:18px;height:12px;flex:none;display:inline-block;vertical-align:-1px;filter:drop-shadow(0 0 .5px rgba(0,0,0,.4))}
+.btn.bs{background:#1d2b45;color:#fff;border-color:#1d2b45}
+.gate{position:fixed;inset:0;z-index:50;background:var(--court);display:grid;place-items:center;padding:20px}
+.gate form{background:var(--card);color:var(--ink);width:min(380px,100%);border-radius:18px;padding:26px 24px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.gate h1{font-size:24px;margin:0 0 4px}.gate p{margin:0 0 18px;color:var(--mute);font-size:14px}
+.gate label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+.gate input{width:100%;font:inherit;font-size:16px;min-height:46px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.gate button{width:100%;margin-top:18px;min-height:48px;border:0;border-radius:10px;background:var(--court);color:#fff;font:inherit;font-weight:900;font-size:16px;cursor:pointer}
+.gate .err{color:var(--red);font-weight:700;font-size:14px;min-height:20px;margin-top:10px}
+body.locked>*:not(.gate){display:none!important}
+.who{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none;font-size:13px;opacity:.9}
+.who button{all:unset;cursor:pointer;padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.4);font-weight:700}
+.upd{font-size:14px;color:var(--mute);margin:0 0 14px}
+footer{font-size:14px;color:var(--mute)}
+footer ul{padding-left:1.2em}
+</style>
+</head>
+<body class="locked">
+<div class="gate" id="gate"><form id="lf" autocomplete="off">
+  <h1>マイS/Jリーグ 2026-27</h1><p>共有された人だけが見られるサイトです。共有してくれた人から聞いた情報を入力してください。</p>
+  <label for="lid">ID</label><input id="lid" name="lid" autocomplete="username" required>
+  <label for="lpw">パスワード</label><input id="lpw" name="lpw" type="password" autocomplete="current-password" required>
+  <label for="lad">管理者名（共有してくれた人の名前）</label><input id="lad" name="lad" required>
+  <button type="submit">ログイン</button><div class="err" id="lerr" role="alert"></div>
+</form></div>
+<nav class="top" aria-label="タブ" role="tablist">
+  <a href="#schedule" data-tab="schedule">日程・結果</a><a href="#standings" data-tab="standings">順位表</a><a href="#ranking" data-tab="ranking">勝率ランキング</a><a href="#teams" data-tab="teams">チーム・選手</a><a href="#venues" data-tab="venues">会場・観光・グルメ</a><a href="#tickets" data-tab="tickets">チケット</a><a href="#watch" data-tab="watch">配信・ライブスコア</a><span class="who"><span id="whoName"></span><button type="button" id="logout">ログアウト</button></span>
+</nav>
+
+<header class="band hero">
+  <div>
+    <p class="k">自分用 観戦ノート</p>
+    <h1>バドミントン S/Jリーグ 2026-27</h1>
+    <p style="margin:12px 0 0;opacity:.9">10/31 横手開幕 → 全国15会場 → 2/20・21 横浜BUNTAIのTOP4で決着。男女各12チーム、今季から15点3ゲーム制。</p>
+    <div class="next" id="next"></div>
+  </div>
+  <svg class="court" viewBox="0 0 640 400" role="img" aria-label="バドミントンコートとシャトル">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a6be0"/><stop offset="1" stop-color="#0f45a3"/></linearGradient>
+    <radialGradient id="lt" cx=".5" cy=".2" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+    <ellipse cx="320" cy="372" rx="300" ry="18" fill="#000" opacity=".25"/>
+    <polygon points="70,360 570,360 500,60 140,60" fill="url(#g)"/>
+    <polygon points="70,360 570,360 500,60 140,60" fill="url(#lt)"/>
+    <g fill="none" stroke="#fff" stroke-width="3" opacity=".9">
+      <polygon points="70,360 570,360 500,60 140,60"/>
+      <line x1="94" y1="360" x2="161" y2="60"/><line x1="546" y1="360" x2="479" y2="60"/>
+      <line x1="97" y1="340" x2="543" y2="340"/><line x1="135" y1="80" x2="505" y2="80"/>
+      <line x1="117" y1="258" x2="523" y2="258"/><line x1="129" y1="138" x2="511" y2="138"/>
+      <line x1="320" y1="360" x2="320" y2="258"/><line x1="320" y1="138" x2="320" y2="60"/>
+    </g>
+    <line x1="104" y1="198" x2="536" y2="198" stroke="#fff" stroke-width="4"/>
+    <rect x="104" y="160" width="432" height="38" fill="#fff" opacity=".18"/>
+    <g stroke="#fff" stroke-width="1" opacity=".45">
+      <line x1="104" y1="170" x2="536" y2="170"/><line x1="104" y1="180" x2="536" y2="180"/><line x1="104" y1="190" x2="536" y2="190"/>
+    </g>
+    <line x1="104" y1="160" x2="536" y2="160" stroke="#fff" stroke-width="5"/>
+    <line x1="104" y1="150" x2="104" y2="230" stroke="#ddd" stroke-width="6"/><line x1="536" y1="150" x2="536" y2="230" stroke="#ddd" stroke-width="6"/>
+    <g class="shuttle" transform-origin="140 110">
+      <g transform="translate(120,90)">
+        <path d="M0 0 L46 -18 L52 -6 L52 6 L46 18 Z" fill="#fff"/>
+        <path d="M10 -4 L46 -18 M10 4 L46 18 M12 0 L52 0" stroke="#c9d3e3" stroke-width="2"/>
+        <circle cx="0" cy="0" r="10" fill="#ff4a3d"/><circle cx="-3" cy="-3" r="3" fill="#fff" opacity=".6"/>
+      </g>
+    </g>
+  </svg>
+</header>
+
+<section class="band view" id="schedule" role="tabpanel"><div class="wrap">
+  <h2>日程・対戦カード</h2>
+  <p class="upd" id="upd0"></p><p class="lead">チーム名をタップすると選手一覧へ。終わった試合は「種目別」を開くと選手とスコアが見られます。★を付けたチームの試合は赤枠で強調されます。</p>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="男女">
+      <button data-g="A" aria-pressed="true">すべて</button><button data-g="M" aria-pressed="false">男子</button><button data-g="W" aria-pressed="false">女子</button>
+    </div>
+    <select id="team" aria-label="チームで絞り込み"><option value="">全チーム</option></select>
+    <label class="chk"><input type="checkbox" id="favOnly">★だけ表示</label>
+    <label class="chk"><input type="checkbox" id="hidePast">終わった大会を隠す</label>
+  </div>
+  <div id="evs"></div>
+</div></section>
+
+<section class="band view alt" id="venues" role="tabpanel"><div class="wrap">
+  <h2>会場・観光・グルメ</h2>
+  <p class="lead">遠征ついでに寄りたいところ。地図・観光・グルメのボタンは Google で現地を検索します。</p>
+  <div class="vg" id="vg"></div>
+</div></section>
+
+<section class="band view" id="standings" role="tabpanel"><div class="wrap">
+  <h2>順位表</h2>
+  <p class="upd" id="upd1"></p>
+  <div class="ctl"><div class="seg" role="group" aria-label="順位表の男女"><button data-sg="M" aria-pressed="true">男子</button><button data-sg="W" aria-pressed="false">女子</button></div></div>
+  <div class="stg" id="stg"></div>
+  <p class="note">勝敗数 → 種目の勝ち数の差 → ゲーム差 の順で並べた簡易計算です。公式の順位決定方法と違う場合があります。上位2チームがTOP4へ、各リーグ最下位はS/JリーグⅡへ降格。</p>
+</div></section>
+
+<section class="band view alt" id="ranking" role="tabpanel"><div class="wrap">
+  <h2>選手 勝率ランキング</h2>
+  <p class="lead">出場した全選手の個人成績。選手名からS/Jリーグ公式プロフィールへ。ダブルスはペアの両方に1勝（1敗）が付きます。</p>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="ランキングの男女" style="background:transparent;border-color:rgba(255,255,255,.3)"><button data-rg="M" aria-pressed="true" style="color:#fff">男子</button><button data-rg="W" aria-pressed="false" style="color:#fff">女子</button></div>
+    <div class="seg" role="group" aria-label="種目" style="background:transparent;border-color:rgba(255,255,255,.3)"><button data-rt="A" aria-pressed="true" style="color:#fff">通算</button><button data-rt="S" aria-pressed="false" style="color:#fff">シングルス</button><button data-rt="D" aria-pressed="false" style="color:#fff">ダブルス</button></div>
+  </div>
+  <div class="scroll" style="color:var(--ink)"><table class="stack"><thead><tr><th class="r">順位</th><th>選手</th><th>チーム</th><th class="r">単</th><th class="r">複</th><th class="r">勝敗</th><th class="r">勝率</th></tr></thead><tbody id="rk"></tbody></table></div>
+  <p class="note" style="color:#cfdcf3">同じ勝率なら勝ち数の多い順。★を付けたチームの選手は色付きで表示。</p>
+</div></section>
+
+<section class="band view" id="tickets" role="tabpanel"><div class="wrap">
+  <h2>チケット（ローチケ）</h2>
+  <p class="lead">ローソン・ミニストップのLoppiではLコードで検索できます。チケットは当日のみ有効で、その日の全試合を観られます。</p>
+  <div class="links" style="margin:0 0 16px"><a class="btn lt" href="https://l-tike.com/sports/mevent/?mid=702464">ローチケ S/Jリーグ特集ページ</a></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>大会</th><th>日付</th><th>会場</th><th>料金（主な席）</th><th>販売</th><th>Lコード</th><th>購入</th></tr></thead><tbody id="tk"></tbody></table></div>
+  <p class="note">横手大会の例：1階 一般3,000円／高校生以下1,500円、2階 一般2,000円／高校生以下無料（全席自由、前売・当日同額）。未就学児は膝上なら無料。料金は公式特設ページの表記（前売）。高岡・ひたちなか・広島・名古屋・京都・TOP4はまだ料金の掲載がありません。販売状況・Lコード・料金は公式発表とローチケを見て自動で更新されます（日程タブ上部の「会場情報：◯月◯日 確認」が最終確認日）。</p>
+</div></section>
+
+<section class="band view" id="teams" role="tabpanel"><div class="wrap">
+  <h2>チーム・選手一覧</h2>
+  <p class="lead"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" rx="2" fill="#fff" stroke="#bbb"/><circle cx="15" cy="10" r="6" fill="#bc002d"/></svg> は日本代表選手（協会のチームページの表記より）。選手名のボタンを押すと、S/Jリーグ公式の選手プロフィール（生年月日・出身校・戦績・得意ショットなど）が開きます。2026-27 シーズンの登録選手。<span class="nai">内定</span> は来春入団予定の内定選手（今季のS/Jリーグから出場できます）。各ブロック上位2チームがTOP4へ、最下位はS/JリーグⅡへ自動降格。</p>
+  <div class="ctl"><div class="seg" role="group" aria-label="チームの男女">
+    <button data-tg="M" aria-pressed="true">男子</button><button data-tg="W" aria-pressed="false">女子</button>
+  </div></div>
+  <div id="tg"></div>
+</div></section>
+
+<section class="band view alt" id="watch" role="tabpanel"><div class="wrap">
+  <h2>配信・中継</h2>
+  <p style="max-width:70ch">全試合を <b>J SPORTSオンデマンド</b> がライブ＋見逃しで配信。注目カードはCSのJ SPORTSでも放送。オンデマンドはバドミントンパックで視聴でき、25歳以下は半額プランあり（料金は公式で最新を確認）。</p>
+  <h3 style="font-size:20px;margin:22px 0 8px">ライブスコア（BIRD SCORE）</h3>
+  <p style="max-width:70ch;margin:0">公式スコア速報。試合中は1点ごとに更新され、当日のオーダー（誰がどの種目に出るか）も見られます。</p>
+  <div class="links"><a class="btn bs" style="background:#fff;color:#1d2b45" href="https://www.birdscore.live/web/sj-league2026-27/">BIRD SCORE　S/Jリーグ 2026-27</a></div>
+  <h3 style="font-size:20px;margin:22px 0 8px">YouTubeでハイライトを見る</h3>
+  <p style="max-width:70ch;margin:0">対戦カードごとにYouTube検索を開きます。終わった試合はスコア付き。</p>
+  <div class="ctl" style="margin-top:12px"><div class="seg" role="group" aria-label="ハイライトの男女" style="background:transparent;border-color:rgba(255,255,255,.3)"><button data-hg="A" aria-pressed="true" style="color:#fff">すべて</button><button data-hg="M" aria-pressed="false" style="color:#fff">男子</button><button data-hg="W" aria-pressed="false" style="color:#fff">女子</button></div></div>
+  <div id="hl"></div>
+  <h3 style="font-size:17px;margin:22px 0 4px">チャンネル・まとめて探す</h3>
+  <div class="links"><a class="btn yt" href="https://www.youtube.com/results?search_query=S%2FJ%E3%83%AA%E3%83%BC%E3%82%B0+2026-27+%E3%83%8F%E3%82%A4%E3%83%A9%E3%82%A4%E3%83%88">S/Jリーグ 2026-27 ハイライト</a><a class="btn yt" href="https://www.youtube.com/results?search_query=J+SPORTS+%E3%83%90%E3%83%89%E3%83%9F%E3%83%B3%E3%83%88%E3%83%B3+S%2FJ%E3%83%AA%E3%83%BC%E3%82%B0">J SPORTS バドミントン</a><a class="btn yt" href="https://www.youtube.com/@aritube_badminton/videos">ありTube（S/Jリーグ公式ガイドで紹介）</a></div>
+  <h3 style="font-size:20px;margin:22px 0 8px">中継・全試合配信</h3>
+  <div class="links"><a class="btn red" href="https://www.jsports.co.jp/badminton/sjleague/">J SPORTS S/Jリーグ</a><a class="btn" style="color:#fff;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25)" href="https://www.badminton.or.jp/sj-league">S/Jリーグ公式（日本バドミントン協会）</a></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p>情報は2026年11月27日時点で公式発表とローチケから集めたものです。開始時刻・座席・土足可否などは大会ごとに違うので、行く前に各大会の特設ページで確認してください。土足の可否は、公式特設ページに書いてある会場だけ表示しています（「要確認」の会場は上履きを持って行くと安心）。</p>
+</div></footer>
+
+<script>
+{
+/* 簡易ログイン（ページ内で確認する目隠し。本格的な認証ではありません） */
+const H={id:'d65262da925a0f32f5a833e8dfe8aae8608b7892e9bf159b351b3900920a098c',pw:'8545b422ec180f89d4f5a4289fa949b74a59c5f60b7551d88e70e6e5dca98b97',ad:'3f6d450fc3a661496bc3b7b849f9a552e7422012d86eaaed97d45861ce485cbb'};
+function sha256(m){const K=[1116352408,1899447441,3049323471,3921009573,961987163,1508970993,2453635748,2870763221,3624381080,310598401,607225278,1426881987,1925078388,2162078206,2614888103,3248222580,3835390401,4022224774,264347078,604807628,770255983,1249150122,1555081692,1996064986,2554220882,2821834349,2952996808,3210313671,3336571891,3584528711,113926993,338241895,666307205,773529912,1294757372,1396182291,1695183700,1986661051,2177026350,2456956037,2730485921,2820302411,3259730800,3345764771,3516065817,3600352804,4094571909,275423344,430227734,506948616,659060556,883997877,958139571,1322822218,1537002063,1747873779,1955562222,2024104815,2227730452,2361852424,2428436474,2756734187,3204031479,3329325298];
+  const b=new TextEncoder().encode(m),l=b.length,n=((l+9+63)>>6)<<6,d=new Uint8Array(n);d.set(b);d[l]=128;const v=new DataView(d.buffer);v.setUint32(n-4,l*8);v.setUint32(n-8,Math.floor(l/536870912));
+  let h=[1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225];const w=new Array(64);const r=(x,c)=>(x>>>c)|(x<<(32-c));
+  for(let o=0;o<n;o+=64){for(let i=0;i<16;i++)w[i]=v.getUint32(o+i*4);for(let i=16;i<64;i++){const s0=r(w[i-15],7)^r(w[i-15],18)^(w[i-15]>>>3),s1=r(w[i-2],17)^r(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0}
+    let [a,bb,c,dd,e,f,g,hh]=h;for(let i=0;i<64;i++){const S1=r(e,6)^r(e,11)^r(e,25),ch=(e&f)^(~e&g),t1=(hh+S1+ch+K[i]+w[i])|0,S0=r(a,2)^r(a,13)^r(a,22),mj=(a&bb)^(a&c)^(bb&c),t2=(S0+mj)|0;hh=g;g=f;f=e;e=(dd+t1)|0;dd=c;c=bb;bb=a;a=(t1+t2)|0}
+    h=[h[0]+a,h[1]+bb,h[2]+c,h[3]+dd,h[4]+e,h[5]+f,h[6]+g,h[7]+hh].map(x=>x|0)}
+  return h.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}
+const hs=x=>sha256('sjsite:'+x);
+const unlock=name=>{document.body.classList.remove('locked');document.getElementById('gate').remove();document.getElementById('whoName').textContent='管理者：'+name;};
+let ok=null;try{ok=sessionStorage.getItem('sjauth')}catch(e){}
+if(ok===H.ad)unlock('admin');
+document.getElementById('lf')?.addEventListener('submit',ev=>{ev.preventDefault();
+  const id=document.getElementById('lid').value.trim(),pw=document.getElementById('lpw').value,ad=document.getElementById('lad').value.trim();
+  if(hs('id:'+id)===H.id&&hs('pw:'+pw)===H.pw&&hs('ad:'+ad)===H.ad){try{sessionStorage.setItem('sjauth',H.ad)}catch(e){}unlock(ad)}
+  else{document.getElementById('lerr').textContent='ID・パスワード・管理者名のどれかが違います';document.getElementById('lpw').value=''}});
+document.getElementById('logout').addEventListener('click',()=>{try{sessionStorage.removeItem('sjauth')}catch(e){}location.reload()});
+}
+
+{
+const TODAY=new Date();
+const BAJ='https://www.badminton.or.jp/sj-league/team/sj/';
+const T={
+M:[
+['NTT東日本','S','東京都',56,'川前 直樹','緑川 大輝、武井 凜生、柴田 一樹、中静 悠斗、三浦 大地、桃田 賢斗、西尾 寿輝、山下 恭平、山田 尚輝、田中 湧士、武井 優太、遠藤 彩斗、奈良岡 功大、櫻井 煌介、南本 和哉、藤原 睦月'],
+['日立情報通信エンジニアリング','S','神奈川県',57,'大嶋 一彰','霜上 雄一、井上 誠也、野村 拓海、木田 悠斗、松川 健大、岩野 滉也、増田 遥、野田 統馬、川邊 悠陽、宮下 怜'],
+['ジェイテクトStingers','S','愛知県',58,'和田 周','相澤 桃李、増本 康祐、永渕 雄大、小川 翔悟、安保 武輝、藤原 圭祐、川島 直也、佐野 大輔、小川 航汰、江口 心、古賀 輝、西本 拳太'],
+['金沢学院クラブ','S','石川県',59,'長谷川 進','浦 隆斗、竹澤 陽生、井上 拓斗、下農 走、猪熊 心太朗、伊藤 吏永'],
+['三菱自動車京都','S','京都府',60,'数野 健太','三上 楓、佐藤 椎名、石原 叶登、一井 亮太、熊谷 悠吾、崎野 翔太、中村 舜、南茂 斗羽、阿保 龍斗、上田 康誠、宮﨑 央輔、山田 修平、栁川 蓮、今田 竜大、横田 寛人'],
+['コンサドーレ','S','北海道',61,'吉田 仁','野村 光河、小島 滉貴、大出 竜輝、山澤 直貴、柴田 拓実、大越 泉、野村 波輝、三浦 將誓、渡邊 拓斗、辻 凌也、片山 裕翔'],
+['BIPROGY','J','東京都',62,'早川 賢一','谷岡 大后、髙野 日向、沖本 優大、西 大輝、岡村 洋輝、三橋 健也、渡邉 航貴、森口 航士朗、熊谷 翔、澤田 修志、小野寺 雅之、金子 祐樹'],
+['トナミ運輸','J','富山県',63,'安村 康介','吉田 翼、草ノ瀬 悠生、大林 拓真、奥 優汰、小林 優吾、野田 悠斗、秦野 陸、高橋 洸士、大田 隼也、西田 陽耶、花田 彬、藤澤 佳史、後藤 拓人、齋藤 駿、目崎 駿太郎、保木 卓朗'],
+['豊田通商','J','愛知県',64,'細 智映','池端 元哉、神山 新悟、馬屋原 光大郎、犬嶋 宏介、宇治 夢登、髙栁 大輔、滝口 友士、川原 聡麿、野口 翔平、阿部 大輔、松本 祐介'],
+['大同特殊鋼','J','愛知県',65,'小川 優','川本 拓真、大関 修平、川野 稜太、稲光 翔太郎、大山 翔愛、稲川 天、曽根 雄太、家壽多 慶太、武田 航太、農口 拓弥、中谷 壱心'],
+['東海興業','J','愛知県',66,'小林 瑛二郎','大滝 聖矢、谷津 央祐、寺島 颯大、齋藤 広、本田 光、川畑 史吹、川本 諒太、宮川 友結、林 寿輝弥、江藤 佑太、阿部 煌太'],
+['JR北海道','J','北海道',67,'竹村 純','塚本 光希、渡部 大、佐々木 颯太、池田 侑輝、武石 優斗、太田 竣、木野 舜悟、渡邉 一輝、加藤 太基、光島 理貴、佐藤 陸、中川 開']],
+W:[
+['BIPROGY','S','東京都',68,'平山 優','岩永 鈴、髙橋 美優、松田 仁衣菜、坂井 叶、大竹 望月、五十嵐 有紗、中西 貴映、杉山 薫、砂川 温香、中出 すみれ、田邉 裕美、畠山 想来','https://www.biprogy.com/badminton/'],
+['岐阜Bluvic','S','岐阜県',69,'今井 彰宏','福島 由紀、川添 麻依子、清瀬 璃子、原 菜那子、小西 春七、中原 鈴、古川 佳奈、廣田 彩花、平本 梨々菜、櫻本 絢子、石川 心菜、松本 紗季、浅野 真央','https://gifubluvic.com/'],
+['北都銀行','S','秋田県',70,'佐々木 翔','杉山 凜、小方 里羽、吉村 茉恩、小松 ゆい、牧野 美涼、舛木 さくら、曽根 夏姫、工藤 彩歩、永渕 妃香','https://hokutobadmintonclub.jp/'],
+['七十七銀行','S','宮城県',71,'大塚 麻衣','八角 実侑、山浦 波瑠、石橋 結子、江見 日和菜、千葉 美采、毛利 未佳、宮内 公佳、澤沼 音里、神山 歩美','https://www.77bank.co.jp/sustainability/shakaikouken/undoubu/'],
+['ACT SAIKYO','S','山口県',72,'小宮山 元','水津 愛美、酒井 愛未、青木 もえ、大澤 陽奈、倉島 美咲、久湊 菜々、田口 真彩、宮崎 友花','https://actsaikyo-badminton.jp/'],
+['PLENTY GLOBAL LINX','S','京都府',73,'三橋 利彦','小笠原 未結、山本 琴乃、田村 涼、日笠 美空、齋藤 夏、岩崎 楓由、矢﨑 月子、世古口 来海、長嶋 穂希、齋藤 栞','https://www.global-linx.jp/badminton_plenty/index.html'],
+['ヨネックス','J','東京都',74,'岩田 良子','関野 里真、仁平 菜月、保原 彩夏、水井 ひらり、白川 菜結、須藤 海妃、廣上 瑠依、山川 唯奈、髙橋 明日香','https://www.yonex.co.jp/badminton/yonex-badminton-team/'],
+['NTT東日本','J','東京都',75,'川前 直樹','鈴木 陽向、中静 朱里、上杉 杏、栗原 琉夏、古根川 美桜、山北 眞緒、山北 奈緖、河村 実里、橋村 妃翔、山北 莉緒、大石 夢陽','https://www.ntt-east.co.jp/symbol/badminton/'],
+['山陰合同銀行','J','島根県',76,'田部 実智代','伊藤 朱里、三島 美誉、野村 優那、秋田 まな、田中 佐彩、伊瀬 友花、大澤 佳歩、田部 真唯、キム ソヨン、東野 有咲','https://www.gogin.co.jp/about/csr/badminton/'],
+['再春館製薬所','J','熊本県',77,'池田 雄一','米本 宙那、栗原 あかり、郡司 莉子、大津 妃奈乃、加藤 佑奈、明地 陽菜、山口 茜、木山 琉聖、金廣 美希、松山 奈未、永渕 友梨華','https://www.saishunkan-badminton.jp/'],
+['レゾナック','J','茨城県',78,'長澤 靖','高橋 奈那、海老原 詩織、杉山 未来、室屋 奏乃、水井 寿々妃、染谷 菜々美、八色 舞、髙崎 夏実、岩城 杏奈、SHIN SEUNGCHAN、STEFANI STOEVA、畑末 真緒、髙田 亜美','https://www.resonac.com/jp/sports/badminton'],
+['広島ガス','J','広島県',79,'下田 菜都美','小林 優花、相磯 美心、小林 茉央、深田 百香、坂中 琴音、東 華帆、永田 萌恵、近藤 七帆、新見 桃芭','https://www.hiroshima-gas.co.jp/com/bad/']]};
+const PID={"M:NTT東日本":{"緑川 大輝":43,"武井 凜生":52,"柴田 一樹":126,"中静 悠斗":172,"三浦 大地":173,"桃田 賢斗":26,"西尾 寿輝":486,"山下 恭平":42,"山田 尚輝":116,"田中 湧士":49,"武井 優太":46,"遠藤 彩斗":47,"奈良岡 功大":5,"櫻井 煌介":513,"南本 和哉":514,"藤原 睦月":629},"M:日立情報通信エンジニアリング":{"霜上 雄一":12,"井上 誠也":212,"野村 拓海":13,"木田 悠斗":215,"松川 健大":159,"岩野 滉也":213,"増田 遥":630,"野田 統馬":214,"川邊 悠陽":158,"宮下 怜":157},"M:ジェイテクトStingers":{"相澤 桃李":55,"増本 康祐":177,"永渕 雄大":176,"小川 翔悟":51,"安保 武輝":620,"藤原 圭祐":174,"川島 直也":175,"佐野 大輔":56,"小川 航汰":123,"江口 心":487,"古賀 輝":35,"西本 拳太":9},"M:金沢学院クラブ":{"浦 隆斗":233,"竹澤 陽生":488,"井上 拓斗":27,"下農 走":31,"猪熊 心太朗":230,"伊藤 吏永":231},"M:三菱自動車京都":{"三上 楓":185,"佐藤 椎名":196,"石原 叶登":621,"一井 亮太":190,"熊谷 悠吾":187,"崎野 翔太":193,"中村 舜":195,"南茂 斗羽":191,"阿保 龍斗":198,"上田 康誠":192,"宮﨑 央輔":622,"山田 修平":199,"栁川 蓮":197,"今田 竜大":194,"横田 寛人":623},"M:コンサドーレ":{"野村 光河":638,"小島 滉貴":639,"大出 竜輝":179,"山澤 直貴":110,"柴田 拓実":181,"大越 泉":182,"野村 波輝":640,"三浦 將誓":178,"渡邊 拓斗":183,"辻 凌也":184,"片山 裕翔":641},"M:BIPROGY":{"谷岡 大后":124,"髙野 日向":156,"沖本 優大":53,"西 大輝":6,"岡村 洋輝":37,"三橋 健也":48,"渡邉 航貴":30,"森口 航士朗":117,"熊谷 翔":54,"澤田 修志":58,"小野寺 雅之":38,"金子 祐樹":28},"M:トナミ運輸":{"吉田 翼":57,"草ノ瀬 悠生":617,"大林 拓真":33,"奥 優汰":171,"小林 優吾":3,"野田 悠斗":166,"秦野 陸":115,"高橋 洸士":50,"大田 隼也":127,"西田 陽耶":119,"花田 彬":168,"藤澤 佳史":167,"後藤 拓人":170,"齋藤 駿":169,"目崎 駿太郎":120,"保木 卓朗":1},"M:豊田通商":{"池端 元哉":217,"神山 新悟":218,"馬屋原 光大郎":219,"犬嶋 宏介":618,"宇治 夢登":221,"髙栁 大輔":222,"滝口 友士":224,"川原 聡麿":225,"野口 翔平":226,"阿部 大輔":227,"松本 祐介":229},"M:大同特殊鋼":{"川本 拓真":210,"大関 修平":200,"川野 稜太":205,"稲光 翔太郎":619,"大山 翔愛":206,"稲川 天":626,"曽根 雄太":202,"家壽多 慶太":203,"武田 航太":207,"農口 拓弥":204,"中谷 壱心":485},"M:東海興業":{"大滝 聖矢":239,"谷津 央祐":241,"寺島 颯大":237,"齋藤 広":489,"本田 光":242,"川畑 史吹":624,"川本 諒太":240,"宮川 友結":490,"林 寿輝弥":238,"江藤 佑太":125,"阿部 煌太":625},"M:JR北海道":{"塚本 光希":336,"渡部 大":344,"佐々木 颯太":340,"池田 侑輝":501,"武石 優斗":337,"太田 竣":341,"木野 舜悟":342,"渡邉 一輝":339,"加藤 太基":338,"光島 理貴":335,"佐藤 陸":343,"中川 開":500},"W:BIPROGY":{"岩永 鈴":11,"髙橋 美優":97,"松田 仁衣菜":290,"坂井 叶":289,"大竹 望月":96,"五十嵐 有紗":93,"中西 貴映":10,"杉山 薫":8,"砂川 温香":291,"中出 すみれ":496,"田邉 裕美":497,"畠山 想来":627},"W:岐阜Bluvic":{"福島 由紀":71,"川添 麻依子":255,"清瀬 璃子":162,"原 菜那子":163,"小西 春七":256,"中原 鈴":260,"古川 佳奈":254,"廣田 彩花":72,"平本 梨々菜":161,"石川 心菜":153,"櫻本 絢子":84,"松本 紗季":611,"浅野 真央":612},"W:北都銀行":{"杉山 凜":280,"小方 里羽":613,"吉村 茉恩":614,"小松 ゆい":275,"牧野 美涼":615,"舛木 さくら":152,"曽根 夏姫":276,"工藤 彩歩":281,"永渕 妃香":278},"W:七十七銀行":{"八角 実侑":474,"山浦 波瑠":475,"石橋 結子":476,"江見 日和菜":616,"千葉 美采":479,"毛利 未佳":480,"宮内 公佳":482,"澤沼 音里":483,"神山 歩美":151},"W:ACT SAIKYO":{"水津 愛美":145,"酒井 愛未":628,"青木 もえ":262,"大澤 陽奈":261,"倉島 美咲":263,"久湊 菜々":264,"田口 真彩":265,"宮崎 友花":92},"W:PLENTY GLOBAL LINX":{"小笠原 未結":287,"山本 琴乃":405,"田村 涼":402,"日笠 美空":401,"齋藤 夏":90,"岩崎 楓由":406,"矢﨑 月子":140,"世古口 来海":506,"長嶋 穂希":507,"齋藤 栞":83},"W:ヨネックス":{"関野 里真":101,"仁平 菜月":94,"保原 彩夏":100,"水井 ひらり":81,"白川 菜結":495,"須藤 海妃":147,"廣上 瑠依":142,"山川 唯奈":494,"髙橋 明日香":82},"W:NTT東日本":{"鈴木 陽向":98,"中静 朱里":283,"上杉 杏":282,"栗原 琉夏":284,"古根川 美桜":154,"山北 眞緒":285,"山北 奈緖":148,"河村 実里":631,"橋村 妃翔":632,"山北 莉緒":633,"大石 夢陽":634},"W:山陰合同銀行":{"伊藤 朱里":308,"三島 美誉":635,"野村 優那":636,"秋田 まな":312,"田中 佐彩":309,"伊瀬 友花":310,"大澤 佳歩":307,"田部 真唯":304,"キム ソヨン":637,"東野 有咲":313},"W:再春館製薬所":{"米本 宙那":492,"栗原 あかり":146,"郡司 莉子":91,"大津 妃奈乃":491,"加藤 佑奈":143,"明地 陽菜":95,"山口 茜":60,"木山 琉聖":253,"金廣 美希":252,"松山 奈未":4,"永渕 友梨華":609},"W:レゾナック":{"高橋 奈那":300,"海老原 詩織":292,"杉山 未来":294,"室屋 奏乃":295,"水井 寿々妃":296,"染谷 菜々美":298,"八色 舞":301,"髙崎 夏実":302,"岩城 杏奈":299,"SHIN SEUNGCHAN":303,"STEFANI STOEVA":610,"畑末 真緒":297,"髙田 亜美":498},"W:広島ガス":{"小林 優花":642,"相磯 美心":165,"小林 茉央":644,"深田 百香":274,"坂中 琴音":273,"東 華帆":645,"永田 萌恵":271,"近藤 七帆":267,"新見 桃芭":164}};
+const prof=(g,t,n)=>{const i=(PID[g+':'+t]||{})[n];return i?'https://www.badminton.or.jp/sj-league/player/'+i:BAJ+((T[g].find(x=>x[0]==t)||[])[3]||'')};
+const JPN={"M:NTT東日本":["緑川 大輝","武井 凜生","南本 和哉","櫻井 煌介","山下 恭平","田中 湧士","奈良岡 功大"],"M:日立情報通信エンジニアリング":["霜上 雄一","野村 拓海","松川 健大","川邊 悠陽","宮下 怜"],"M:ジェイテクトStingers":["古賀 輝","西本 拳太"],"M:BIPROGY":["髙野 日向","沖本 優大","西 大輝","岡村 洋輝","渡邉 航貴","熊谷 翔"],"M:トナミ運輸":["奥 優汰","小林 優吾","目崎 駿太郎","保木 卓朗"],"W:BIPROGY":["岩永 鈴","髙橋 美優","中西 貴映","中出 すみれ"],"W:岐阜Bluvic":["福島 由紀","清瀬 璃子","原 菜那子"],"W:ACT SAIKYO":["水津 愛美","田口 真彩","宮崎 友花"],"W:PLENTY GLOBAL LINX":["齋藤 夏"],"W:ヨネックス":["保原 彩夏","白川 菜結","廣上 瑠依"],"W:NTT東日本":["鈴木 陽向","山北 奈緖"],"W:再春館製薬所":["郡司 莉子","明地 陽菜","山口 茜","松山 奈未"],"W:広島ガス":["相磯 美心","新見 桃芭"]};
+const isJ=(g,t,n)=>(JPN[g+':'+t]||[]).includes(n);
+const FLAG='<svg class="flag" viewBox="0 0 30 20" role="img" aria-label="日本代表"><title>日本代表</title><rect width="30" height="20" rx="2" fill="#fff" stroke="#bbb"/><circle cx="15" cy="10" r="6" fill="#bc002d"/></svg>';
+const BS='https://www.birdscore.live/web/sj-league2026-27/';
+const pA=(g,t,n,inner)=>`<a class="pb" href="${prof(g,t,n)}">${isJ(g,t,n)?FLAG:''}${inner||esc(n)}</a>`;
+const NAI={"M:NTT東日本":{"櫻井 煌介":"法政大学","南本 和哉":"法政大学","藤原 睦月":"明治大学"},"M:日立情報通信エンジニアリング":{"増田 遥":"ふたば未来学園"},"M:ジェイテクトStingers":{"安保 武輝":"筑波大学"},"M:三菱自動車京都":{"石原 叶登":"日本大学","宮﨑 央輔":"高松商業高校","横田 寛人":"瓊浦高校"},"M:コンサドーレ":{"小島 滉貴":"北翔大学","片山 裕翔":"日本体育大学","野村 波輝":"明治大学","野村 光河":"敬和学園大学"},"M:豊田通商":{"犬嶋 宏介":"日本体育大学"},"M:大同特殊鋼":{"稲川 天":"日本大学"},"M:東海興業":{"川畑 史吹":"法政大学","阿部 煌太":"青森山田高校"},"W:BIPROGY":{"畠山 想来":"ふたば未来学園高校"},"W:岐阜Bluvic":{"松本 紗季":"柳井商工高校","浅野 真央":"青森山田高校"},"W:北都銀行":{"吉村 茉恩":"立命館大学","牧野 美涼":"法政大学"},"W:七十七銀行":{"江見 日和菜":"北翔大学"},"W:ACT SAIKYO":{"酒井 愛未":"金沢学院大学"},"W:NTT東日本":{"橋村 妃翔":"柳井商工高校","河村 実里":"埼玉栄高校","大石 夢陽":"ふたば未来学園高校","山北 莉緒":"ふたば未来学園高校"},"W:山陰合同銀行":{"三島 美誉":"旭川商業高校","野村 優那":"北翔大学"},"W:再春館製薬所":{"永渕 友梨華":"佐賀女子高校"},"W:広島ガス":{"小林 優花":"龍谷大学","小林 茉央":"四天王寺高校","東 華帆":"富山国際大学付属高校"}};
+const naiOf=(g,t,n)=>(NAI[g+':'+t]||{})[n];
+const blockOf=(g,n)=>(T[g].find(t=>t[0]==n)||[])[1];
+const W='曜',dow=d=>'日月火水木金土'[d.getDay()];
+/* [id,大会,開始,終了,都道府県・市,会場,Lコード,特設,観光,グルメ,試合] 試合=[日付,男女,ホーム,アウェイ] */
+const E=[
+['yokote','横手大会（開幕）','2026-10-31','2026-11-01','秋田県 横手市','IRISOアリーナ横手（横手市立体育館）','','yokote','横手城の展望台、増田の内蔵の町並み。2月は「かまくら」','横手やきそば、いぶりがっこ、稲庭うどん',
+[['10/31','M','BIPROGY','JR北海道'],['10/31','M','トナミ運輸','東海興業'],['10/31','M','豊田通商','大同特殊鋼'],['10/31','W','BIPROGY','PLENTY GLOBAL LINX'],['10/31','W','岐阜Bluvic','北都銀行'],['10/31','W','七十七銀行','ACT SAIKYO'],['11/1','M','BIPROGY','東海興業'],['11/1','M','トナミ運輸','大同特殊鋼'],['11/1','M','豊田通商','JR北海道'],['11/1','W','BIPROGY','ACT SAIKYO'],['11/1','W','岐阜Bluvic','七十七銀行'],['11/1','W','北都銀行','PLENTY GLOBAL LINX']]],
+['tokyo','東京大会','2026-11-28','2026-11-29','東京都 大田区','EBARA WAVE アリーナおおた','39289','tokyo','羽田空港の展望デッキ、池上本門寺、黒湯の銭湯めぐり','蒲田の羽根つき餃子、町中華',
+[['11/28','M','NTT東日本','コンサドーレ'],['11/28','M','ジェイテクトStingers','金沢学院クラブ'],['11/28','W','ヨネックス','広島ガス'],['11/28','W','NTT東日本','レゾナック'],['11/29','M','NTT東日本','金沢学院クラブ'],['11/29','M','ジェイテクトStingers','コンサドーレ'],['11/29','W','ヨネックス','レゾナック'],['11/29','W','NTT東日本','広島ガス']]],
+['fukui','福井大会','2026-11-29','','福井県 福井市','セーレン・ドリームアリーナ','41129','fukui','一乗谷朝倉氏遺跡、東尋坊、足をのばして恐竜博物館（勝山）','越前がに（冬が旬）、ソースカツ丼、おろしそば',
+[['11/29','M','日立情報通信エンジニアリング','三菱自動車京都'],['11/29','M','BIPROGY','大同特殊鋼'],['11/29','W','岐阜Bluvic','ACT SAIKYO'],['11/29','W','山陰合同銀行','再春館製薬所']]],
+['takaoka','高岡大会','2026-12-06','','富山県 高岡市','高岡市竹平記念体育館','41206','takaoka','国宝・瑞龍寺、高岡大仏、雨晴海岸（晴れれば立山連峰）','白えび、寒ぶり、高岡コロッケ',
+[['12/6','M','NTT東日本','三菱自動車京都'],['12/6','M','トナミ運輸','豊田通商'],['12/6','W','山陰合同銀行','広島ガス'],['12/6','W','ヨネックス','再春館製薬所']]],
+['yokohama','横浜大会','2026-12-06','','神奈川県 横浜市','横浜武道館','39126','yokohama','横浜中華街、山下公園、赤レンガ倉庫（会場は関内駅から歩ける）','中華街、家系ラーメン、サンマーメン、野毛の飲み屋街',
+[['12/6','M','日立情報通信エンジニアリング','コンサドーレ'],['12/6','W','北都銀行','七十七銀行']]],
+['gifu','岐阜大会','2026-12-12','','岐阜県 岐阜市','岐阜メモリアルセンター で愛ドーム','40312','gifu','金華山と岐阜城（ロープウェー）、川原町の古い町並み','飛騨牛、岐阜タンメン、鮎菓子',
+[['12/12','M','大同特殊鋼','東海興業'],['12/12','W','岐阜Bluvic','PLENTY GLOBAL LINX']]],
+['saitama','さいたま大会','2026-12-13','','埼玉県 さいたま市','サイデン化学アリーナさいたま','39123','saitama','武蔵一宮 氷川神社、鉄道博物館、大宮盆栽美術館','浦和のうなぎ、大宮の居酒屋街',
+[['12/13','M','BIPROGY','豊田通商'],['12/13','M','トナミ運輸','JR北海道'],['12/13','W','BIPROGY','七十七銀行'],['12/13','W','ヨネックス','NTT東日本']]],
+['kanazawa','金沢大会','2026-12-13','','石川県 金沢市','いしかわ総合スポーツセンター','41213','kanazawa','兼六園、ひがし茶屋街、金沢21世紀美術館','近江町市場の海鮮丼、金沢おでん、金沢カレー、のどぐろ',
+[['12/13','M','金沢学院クラブ','コンサドーレ'],['12/13','M','ジェイテクトStingers','三菱自動車京都'],['12/13','W','北都銀行','ACT SAIKYO'],['12/13','W','山陰合同銀行','レゾナック']]],
+['sendai','仙台大会','2026-12-20','','宮城県 仙台市','仙台市宮城野体育館（元気フィールド仙台）','21220','sendai','SENDAI光のページェント（12月・定禅寺通り）、瑞鳳殿、仙台城跡','牛タン、ずんだ餅、冬のせり鍋',
+[['12/20','M','NTT東日本','ジェイテクトStingers'],['12/20','M','東海興業','JR北海道'],['12/20','W','七十七銀行','PLENTY GLOBAL LINX'],['12/20','W','BIPROGY','北都銀行']]],
+['hitachinaka','ひたちなか大会','2026-12-20','','茨城県 ひたちなか市','ひたちなか市総合運動公園総合体育館','39220','hitachinaka','国営ひたち海浜公園、阿字ヶ浦の海','那珂湊おさかな市場、干しいも、冬のあんこう鍋',
+[['12/20','M','日立情報通信エンジニアリング','金沢学院クラブ'],['12/20','W','レゾナック','広島ガス']]],
+['kumamoto','熊本大会','2027-01-10','2027-01-11','熊本県 益城町','ユナイテッドトヨタ キズナアリーナ益城','85130','kumamoto','熊本城、水前寺成趣園。熊本空港から近いので阿蘇へも','馬刺し、太平燕、熊本ラーメン',
+[['1/10','M','大同特殊鋼','JR北海道'],['1/10','W','再春館製薬所','レゾナック'],['1/11','M','NTT東日本','日立情報通信エンジニアリング'],['1/11','W','NTT東日本','再春館製薬所']]],
+['hiroshima','広島大会','2027-01-24','','広島県 広島市','広島グリーンアリーナ','','hiroshima','平和記念公園・原爆ドーム、縮景園、宮島（厳島神社）','お好み焼き、冬が旬の牡蠣、汁なし担担麺',
+[['1/24','M','金沢学院クラブ','三菱自動車京都'],['1/24','W','再春館製薬所','広島ガス']]],
+['nagoya','名古屋大会','2027-01-24','','愛知県 名古屋市','パロマ瑞穂アリーナ','41124','nagoya','熱田神宮（会場から近い）、名古屋城、大須商店街','ひつまぶし、味噌煮込みうどん、手羽先、あんかけスパ',
+[['1/24','M','日立情報通信エンジニアリング','ジェイテクトStingers'],['1/24','M','豊田通商','東海興業'],['1/24','W','BIPROGY','岐阜Bluvic'],['1/24','W','NTT東日本','山陰合同銀行']]],
+['kyoto','京都大会','2027-01-31','','京都府 京都市','島津アリーナ京都（京都府立体育館）','58131','kyoto','上賀茂神社、京都府立植物園（どちらも会場の近く）、清水寺・伏見稲荷','湯豆腐、京都ラーメン、おばんざい',
+[['1/31','M','三菱自動車京都','コンサドーレ'],['1/31','M','BIPROGY','トナミ運輸'],['1/31','W','ACT SAIKYO','PLENTY GLOBAL LINX'],['1/31','W','ヨネックス','山陰合同銀行']]],
+['top4','TOP4 Tournament','2027-02-20','2027-02-21','神奈川県 横浜市','横浜BUNTAI（JR関内駅南口 徒歩6分）','','','横浜中華街、山下公園、みなとみらい','中華街、家系ラーメン、野毛の飲み屋街',
+[['2/20 準決勝','M','Sブロック1位','Jブロック2位/1位 組合せは抽選'],['2/20 準決勝','W','Sブロック1位','Jブロック2位/1位 組合せは抽選'],['2/21 決勝','M','勝者','勝者'],['2/21 決勝','W','勝者','勝者']]]];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gq=q=>'https://www.google.com/search?q='+encodeURIComponent(q);
+const mq=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+const lt=c=>'https://l-tike.com/order/?gLcode='+c;
+const sp=s=>'https://www.sj-league.jp/2026-27/'+(s||'top4')+'/';
+/* 公式特設ページで確認した観戦情報（2026/11/27時点）。shoe: NG=土足厳禁, P=一部土足厳禁, OK=土足OK, 空=記載なし */
+let INFO={"yokote":{"shoe":"","time":"","acc":"","price":"1階 一般3,000円／2階 一般2,000円","perks":[]},"tokyo":{"shoe":"","time":"開場9:30／第1試合11:00・第2試合14:30","acc":"京急「梅屋敷駅」徒歩5分、「京急蒲田駅」徒歩7分","price":"自由席 一般3,500円（2日通し6,000円）、小・中学生無料","perks":["抽選会：1日100名以上に選手サイン入りユニフォーム・記念Tシャツ・サイン色紙など（発表は第1・第2試合の間）","キッチンカー：両日 Belle Couleur（チーズケーキ・コーヒー）、29日 Tortuga（南米料理）"]},"fukui":{"shoe":"P","shoeTxt":"1階席・1階特別席は土足厳禁（上履き持参）","time":"開場8:45／10:00・14:00","acc":"福井駅からバスで約20分（京福バス「運動公園1丁目」）","price":"1階自由 一般5,000円／2階自由 一般2,000円（前売）","perks":["第1試合後に山口茜選手のトークショー","トークショー後に抽選会：ラケット・メーカー製品・サイン入りグッズ（番号はパンフレットに記載）","選手がサイン入りシャトルを客席に打ち込み","キッチンカー：デリアテール（からあげ等）、すた丼屋・ひとはな珈琲（すた丼・クレープ等）"]},"takaoka":{"shoe":"","time":"","acc":"","price":"","perks":[]},"yokohama":{"shoe":"OK","time":"開場8:30／10:00・13:30","acc":"JR関内駅南口 徒歩10分、地下鉄 伊勢佐木長者町駅 徒歩5分","price":"アリーナ自由 一般3,500円（当日4,000円）","perks":[]},"gifu":{"shoe":"","time":"開場8:30／第1試合10:30","acc":"JR・名鉄 岐阜駅からバス約20分（「岐阜メモリアルセンター北」）","price":"一般席 2,500円（当日3,000円）","perks":["特典付き女子対戦プレミアムチケット（10,000円・前売のみ、岐阜県バドミントン協会HPで販売）：岐阜Bluvic選手サイン入りレプリカTシャツ＋選手との写真撮影"]},"saitama":{"shoe":"NG","time":"開場8:20／10:00・14:00","acc":"JR浦和駅西口2番からバス「桜区役所」下車","price":"大人3,000円（当日3,500円）、小学生以下無料","perks":[]},"kanazawa":{"shoe":"","time":"開場8:00／10:00・13:30","acc":"いしかわ総合スポーツセンター（金沢市稚日野北222）","price":"一般席 3,000円（当日3,500円）","perks":["12/12に前日練習を公開（前日練習自由席500円。スペシャルシート・A席の人は前日練習も観られる）"]},"sendai":{"shoe":"OK","time":"開場8:45／10:00・14:00","acc":"JR小鶴新田駅 徒歩7分（観客用駐車場なし）","price":"2階 一般3,500円／1階 一般4,500円（前売）","perks":["会場内での飲食・飲酒OK"]},"hitachinaka":{"shoe":"","time":"開場8:20／10:10 エキシビション／第1試合12:40","acc":"JR勝田駅からバス（茨城交通 海浜公園南口行き「市民球場入口」）、車ならひたちなかICから10分","price":"S席 2,500円／A席 一般2,000円、小中学生無料","perks":["10:10からエキシビションマッチ"]},"kumamoto":{"shoe":"","time":"両日 開場9:00／10:00（男子）・13:30（女子）","acc":"バス「横町」徒歩6分、「木山上町」徒歩8分","price":"B席 一般2,000円、A席3,000円","perks":["SS席（12,000円）は再春館製薬所バドミントンチームTシャツ付き"]},"hiroshima":{"shoe":"","time":"","acc":"","price":"","perks":[]},"nagoya":{"shoe":"","time":"","acc":"","price":"","perks":[]},"kyoto":{"shoe":"","time":"","acc":"","price":"","perks":[]},"top4":{"shoe":"","time":"","acc":"JR関内駅南口 徒歩6分、地下鉄 伊勢佐木長者町駅 徒歩4分","price":"","perks":[]}};let IUPD='';
+const shoeLabel=id=>{const i=INFO[id]||{};return i.shoe=='NG'?['ng','土足厳禁・上履き持参']:i.shoe=='P'?['ng',i.shoeTxt]:i.shoe=='OK'?['ok','土足OK']:['q','土足：公式に記載なし（要確認）']};
+const perkHTML=id=>{const p=(INFO[id]||{}).perks||[];return p.length?`<ul class="pk">${p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''};
+const yt=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+const D=s=>new Date(s+'T00:00:00+09:00');
+const endOf=e=>{const d=D(e[3]||e[2]);d.setHours(23,59);return d};
+const st=e=>TODAY>endOf(e)?'past':TODAY>=D(e[2])?'now':'up';
+const fmt=e=>{const a=D(e[2]);let s=(a.getMonth()+1)+'/'+a.getDate();let w=dow(a);if(e[3]){const b=D(e[3]);s+='–'+(b.getMonth()==a.getMonth()?'':(b.getMonth()+1)+'/')+b.getDate();w+='・'+dow(b)}return[s,w]};
+
+let fav=new Set();try{fav=new Set(JSON.parse(localStorage.getItem('sjfav')||'[]'))}catch(e){}
+const saveFav=()=>{try{localStorage.setItem('sjfav',JSON.stringify([...fav]))}catch(e){}};
+let G='A',TEAM='',TG='M',SG='M',RG='M',RT='A';
+let RM={},PS={},UPD='',LOADED=false;
+const rk=(ev,g,a,b)=>ev+'|'+g+'|'+a+'|'+b;
+function prep(list){RM={};PS={};
+  for(const x of list){let sa=0,sb=0,ga=0,gb=0;
+    for(const r of x.r){r[4]=='a'?sa++:sb++;
+      for(const gm of String(r[3]).split(',')){const [p,q]=gm.split('-').map(Number);if(p>q)ga++;else if(q>p)gb++}
+      const sg=r[0][0]=='S';
+      [[r[1],x.a,r[4]=='a'],[r[2],x.b,r[4]=='b']].forEach(([ps,tm,w])=>String(ps).split('/').forEach(n=>{n=n.trim();if(!n)return;const k=x.g+':'+tm+':'+n;
+        const o=PS[k]||(PS[k]={g:x.g,t:tm,n,sw:0,sl:0,dw:0,dl:0});o[(sg?'s':'d')+(w?'w':'l')]++}))}
+    x.sa=sa;x.sb=sb;x.ga=ga;x.gb=gb;RM[rk(x.ev,x.g,x.a,x.b)]=x}}
+const pct=(w,l)=>w+l?w/(w+l):0;
+const P=v=>(v*100).toFixed(1).replace(/\.0$/,'')+'%';
+
+const sel=document.getElementById('team');
+sel.innerHTML+=['M','W'].map(g=>`<optgroup label="${g=='M'?'男子':'女子'}">`+T[g].map(t=>`<option value="${g}:${esc(t[0])}">${esc(t[0])}</option>`).join('')+'</optgroup>').join('');
+
+/* next */
+{const n=E.find(e=>st(e)!='past');const el=document.getElementById('next');
+if(n){const [d,w]=fmt(n);const days=Math.ceil((D(n[2])-TODAY)/864e5);
+el.innerHTML=`<div class="c">次の大会</div><div class="d">${d}<span style="font-size:.5em">（${w}）</span></div><div class="c" style="margin-top:6px"><b>${esc(n[1])}</b>　${esc(n[5])}</div><span class="cd">${st(n)=='now'?'開催中':days<=1?'明日開幕':'あと'+days+'日'}</span> <a href="${BS}" style="color:#fff;font-weight:700;font-size:14px;margin-left:8px">BIRD SCORE ライブスコア →</a>`}}
+
+const teamBtn=(g,n)=>T[g].some(t=>t[0]==n)?`<button data-jump="${g}:${esc(n)}">${esc(n)}</button>`:esc(n);
+function drawEv(){
+  const fo=document.getElementById('favOnly').checked,hp=document.getElementById('hidePast').checked;
+  const html=E.map(e=>{
+    const s=st(e);if(hp&&s=='past')return'';
+    const t4=Object.values(RM).filter(x=>x.ev==e[0]&&e[0]=='top4');const src=t4.length?t4.map(x=>[x.d,x.g,x.a,x.b]):e[10];
+    const ms=src.filter(m=>(G=='A'||m[1]==G)&&(!TEAM||TEAM==m[1]+':'+m[2]||TEAM==m[1]+':'+m[3])&&(!fo||fav.has(m[1]+':'+m[2])||fav.has(m[1]+':'+m[3])));
+    if(!ms.length)return'';
+    const [d,w]=fmt(e);
+    return `<article class="ev ${s}"><div class="when">${d}<small>${w}曜</small></div><div>
+    <h3>${esc(e[1])}${s=='now'?'<span class="tag now">開催中</span>':s=='past'?'<span class="tag">終了</span>':''}</h3>
+    <p class="vn">${esc(e[4])}・${esc(e[5])}${INFO[e[0]]&&INFO[e[0]].time?'<br>'+esc(INFO[e[0]].time):''}</p>${s!='past'?(()=>{const [c,t]=shoeLabel(e[0]);return `<span class="shoe ${c}">${esc(t)}</span>`})()+perkHTML(e[0]):''}
+    <div class="ms">${ms.map(m=>{const b=blockOf(m[1],m[2]);const f=fav.has(m[1]+':'+m[2])||fav.has(m[1]+':'+m[3]);
+      const x=RM[rk(e[0],m[1],m[2],m[3])];const head=`<div class="b">${esc(m[0])}・${m[1]=='M'?'男子':'女子'}${b?b+'ブロック':''}</div>`;
+      if(!x)return `<div class="m ${m[1]}${f?' fav':''}">${head}${teamBtn(m[1],m[2])} <span style="color:var(--mute)">vs</span> ${teamBtn(m[1],m[3])}</div>`;
+      const aw=x.sa>x.sb;
+      return `<div class="m ${m[1]}${f?' fav':''}">${head}<span class="${aw?'win':'lose'}">${teamBtn(m[1],m[2])}</span><span class="sc">${x.sa}-${x.sb}</span><span class="${aw?'lose':'win'}">${teamBtn(m[1],m[3])}</span>
+      <details><summary>種目別</summary><a href="${yt('S/Jリーグ '+m[2]+' '+m[3]+' ハイライト')}" style="font-weight:700;color:#c4302b">▶ この試合のハイライトをYouTubeで探す</a>${x.r.map(r=>`<div class="rb"><span>${esc(r[0])}</span><span><span class="${r[4]=='a'?'w':''}">${String(r[1]).split('/').map(n=>pA(m[1],m[2],n.trim())).join('')}</span><br><span class="${r[4]=='b'?'w':''}">${String(r[2]).split('/').map(n=>pA(m[1],m[3],n.trim())).join('')}</span></span><span class="g">${esc(String(r[3]).replace(/,/g,' / '))}</span></div>`).join('')}</details></div>`}).join('')}</div>
+    <div class="links">${LC(e)&&s!='past'&&(INFO[e[0]]||{}).sale!='完売'?`<a class="btn lt" href="${lt(LC(e))}">ローチケで買う（L ${LC(e)}）${(INFO[e[0]]||{}).sale=='発売前'?'・発売前':''}</a>`:''}<a class="btn" href="${sp(e[7])}">大会特設ページ</a>${s!='up'||Math.ceil((D(e[2])-TODAY)/864e5)<=1?`<a class="btn bs" href="${BS}">${s=='past'?'BIRD SCORE（詳細記録）':'BIRD SCORE ライブスコア'}</a>`:''}<a class="btn" href="#v-${e[0]=='yokohama'?'top4':e[0]}">観光・グルメ</a>${s!='up'?`<a class="btn yt" href="${yt('S/Jリーグ 2026-27 '+e[1].replace(/（.*）/,'')+' ハイライト')}">YouTubeでハイライト</a>`:''}</div>
+    </div></article>`}).join('');
+  document.getElementById('evs').innerHTML=html||'<p class="empty">条件に合う試合がありません。★を付けるか、絞り込みを外してください。</p>';
+}
+function drawVG(){document.getElementById('vg').innerHTML=E.filter(e=>e[0]!='yokohama').map(e=>{const [d]=fmt(e);const city=e[4].split(' ')[1];
+  return `<article class="vc" id="v-${e[0]}"><h3>${esc(city)}<span style="font-size:14px;font-weight:700;opacity:.8">　${d} ${esc(e[1])}${e[0]=='top4'?'・12/6 横浜大会（横浜武道館）も同じ関内エリア':''}</span></h3>
+  <p class="vn">${esc(e[5])}</p>${(()=>{const [c,t]=shoeLabel(e[0]);return `<span class="shoe ${c}">${esc(t)}</span>`})()}<dl>${['acc:アクセス','time:時間','price:料金'].map(x=>{const [k,l]=x.split(':');const v=(INFO[e[0]]||{})[k];return `<dt>${l}</dt><dd>${v?esc(v):'<span style="opacity:.7">公式発表待ち（出たら自動で反映）</span>'}</dd>`}).join('')}${((INFO[e[0]]||{}).perks||[]).length?`<dt>特典</dt><dd>${INFO[e[0]].perks.map(esc).join('<br>')}</dd>`:''}<dt>観光</dt><dd>${esc(e[8])}</dd><dt>グルメ</dt><dd>${esc(e[9])}</dd></dl>
+  <div class="links"><a class="btn" href="${mq(e[5].replace(/（.*?）/g,'')+' '+city)}">会場の地図</a><a class="btn" href="${gq(city+' 観光 おすすめ')}">観光を探す</a><a class="btn" href="${mq(city+' グルメ')}">グルメを探す</a></div></article>`}).join('')}
+const LC=e=>(INFO[e[0]]||{}).lcode||e[6]||'';
+function drawTK(){document.getElementById('tk').innerHTML=E.map(e=>{const [d,w]=fmt(e);const s=st(e);const I=INFO[e[0]]||{};const lc=LC(e);
+  const sale=s=='past'?'終了':(I.sale||(lc?'発売中':'未定'));const cls=sale=='発売中'?'ok':sale=='完売'||sale=='終了'?'q':'ng';
+  return `<tr><td><b>${esc(e[1])}</b></td><td class="n">${d}（${w}）</td><td>${esc(e[5])}</td><td>${esc(I.price||'特設ページで確認')}</td><td><span class="shoe ${cls}" style="margin:0">${esc(sale)}</span>${I.saleTxt&&s!='past'?`<br><small>${esc(I.saleTxt)}</small>`:''}</td><td class="n">${lc||'—'}</td><td>${s=='past'?'—':lc?`<a class="btn lt" href="${lt(lc)}">ローチケ</a>`:`<a class="btn" href="${sp(e[7])}">公式で確認</a>`}</td></tr>`}).join('')}
+function drawTeams(){
+  document.getElementById('tg').innerHTML=['S','J'].map(b=>`<h3 style="font-size:20px;margin:18px 0 10px">${TG=='M'?'男子':'女子'} ${b}ブロック</h3><div class="tg">`+T[TG].filter(t=>t[1]==b).map(t=>{const k=TG+':'+t[0];const ps=t[5].split('、');
+    return `<article class="tc ${TG}" id="t-${esc(k)}"><div class="hd"><div><h3>${esc(t[0])}</h3><div class="meta">${esc(t[2])}・監督 ${esc(t[4])}・${ps.length}名</div></div>
+    <button class="star" data-fav="${esc(k)}" aria-pressed="${fav.has(k)}" aria-label="${esc(t[0])}をお気に入り">${fav.has(k)?'★':'☆'}</button></div>
+    <ul class="pl">${ps.map(p=>{const o=PS[k+':'+p];const sc=naiOf(TG,t[0],p);const nb=sc?`<span class="nai">内定</span>`:'';const ti=sc?` title="内定選手（${esc(sc)}）"`:'';
+      if(!o)return `<li${ti}>${pA(TG,t[0],p,nb+esc(p)+(sc?`<small>${esc(sc)}</small>`:''))}</li>`;const w=o.sw+o.dw,l=o.sl+o.dl;return `<li${ti} class="${pct(w,l)>=.75&&w+l>=2?'hot':''}">${pA(TG,t[0],p,nb+esc(p)+`<small>${w}勝${l}敗・${P(pct(w,l))}</small>`)}</li>`}).join('')}</ul>
+    ${Object.keys(NAI[k]||{}).length?`<p class="meta" style="margin:-4px 0 6px">内定選手 ${Object.keys(NAI[k]).length}名（2027年度入団予定・今季から出場可）</p>`:''}
+    <div class="links"><a class="btn" href="${BAJ+t[3]}">協会チームページ</a>${t[6]?`<a class="btn" href="${t[6]}">チーム公式サイト</a>`:''}<button class="btn" data-filter="${esc(k)}" style="cursor:pointer;font:inherit;font-weight:700;font-size:14px;color:inherit">このチームの日程</button></div></article>`}).join('')+'</div>').join('');
+}
+function drawStand(){
+  const html=['S','J'].map(bl=>{const rows=T[SG].filter(t=>t[1]==bl).map(t=>({n:t[0],w:0,l:0,rw:0,rl:0,gw:0,gl:0}));const by=Object.fromEntries(rows.map(r=>[r.n,r]));
+    Object.values(RM).forEach(x=>{if(x.g!=SG||x.ev=='top4')return;const A=by[x.a],B=by[x.b];if(!A||!B)return;
+      (x.sa>x.sb?A:B).w++;(x.sa>x.sb?B:A).l++;A.rw+=x.sa;A.rl+=x.sb;B.rw+=x.sb;B.rl+=x.sa;A.gw+=x.ga;A.gl+=x.gb;B.gw+=x.gb;B.gl+=x.ga});
+    rows.sort((p,q)=>q.w-p.w||p.l-q.l||(q.rw-q.rl)-(p.rw-p.rl)||(q.gw-q.gl)-(p.gw-p.gl));
+    return `<div><h3>${SG=='M'?'男子':'女子'} ${bl}ブロック</h3><div class="scroll"><table><thead><tr><th class="r">位</th><th>チーム</th><th class="r">試合</th><th class="r">勝</th><th class="r">敗</th><th class="r">種目</th><th class="r">ゲーム</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${fav.has(SG+':'+r.n)?'me':''}"><td class="r">${i+1}</td><td>${teamBtn(SG,r.n).replace('<button','<button style="all:unset;cursor:pointer;font-weight:700"')}</td><td class="r">${r.w+r.l}</td><td class="r"><b>${r.w}</b></td><td class="r">${r.l}</td><td class="r">${r.rw}-${r.rl}</td><td class="r">${r.gw}-${r.gl}</td></tr>`).join('')}</tbody></table></div></div>`}).join('');
+  document.getElementById('stg').innerHTML=html;
+}
+function drawRank(){
+  const L=Object.values(PS).filter(o=>o.g==RG).map(o=>{const w=RT=='S'?o.sw:RT=='D'?o.dw:o.sw+o.dw,l=RT=='S'?o.sl:RT=='D'?o.dl:o.sl+o.dl;return{...o,w,l,p:pct(w,l)}}).filter(o=>o.w+o.l>0)
+    .sort((a,b)=>b.p-a.p||b.w-a.w||a.l-b.l||a.n.localeCompare(b.n,'ja'));
+  let rank=0,prev='';
+  document.getElementById('rk').innerHTML=L.length?L.map((o,i)=>{const key=o.p+'|'+o.w+'|'+o.l;if(key!=prev){rank=i+1;prev=key}
+    return `<tr class="${fav.has(o.g+':'+o.t)?'me':''}"><td class="r">${rank}</td><td>${pA(o.g,o.t,o.n,(naiOf(o.g,o.t,o.n)?'<span class="nai">内定</span>':'')+esc(o.n))}</td><td>${esc(o.t)}</td><td class="r">${o.sw}-${o.sl}</td><td class="r">${o.dw}-${o.dl}</td><td class="r">${o.w}勝${o.l}敗</td><td class="r"><b>${P(o.p)}</b><div class="bar"><i style="width:${o.p*100}%"></i></div></td></tr>`}).join('')
+    :`<tr><td colspan="7" class="empty">${LOADED?'まだ試合結果がありません':'結果を読み込み中…'}</td></tr>`;
+}
+let HG='A';
+function drawHL(){
+  const html=E.map(e=>{const s=st(e);
+    const t4=Object.values(RM).filter(x=>x.ev==e[0]&&e[0]=='top4');const src=t4.length?t4.map(x=>[x.d,x.g,x.a,x.b]):e[10];
+    const ms=src.filter(m=>HG=='A'||m[1]==HG);if(!ms.length)return'';
+    return `<h3 class="hev">${esc(e[1])}　<span style="font-size:14px;opacity:.8">${fmt(e)[0]} ${esc(e[4])}</span></h3><div class="hg">${ms.map(m=>{const x=RM[rk(e[0],m[1],m[2],m[3])];
+      const q='S/Jリーグ '+m[2]+' '+m[3]+(m[1]=='W'?' 女子':' 男子')+' ハイライト';
+      return `<div class="hc"><div class="b">${esc(m[0])}・${m[1]=='M'?'男子':'女子'}${blockOf(m[1],m[2])?blockOf(m[1],m[2])+'ブロック':''}</div><div class="t">${esc(m[2])}${x?`<b>${x.sa}-${x.sb}</b>`:' <span style="opacity:.7">vs</span> '}${esc(m[3])}</div>${x||s!='up'?`<a class="btn yt" href="${yt(q)}">▶ YouTubeでハイライト</a>`:`<span class="soon">試合後にハイライトを探せます</span>`}</div>`}).join('')}</div>`}).join('');
+  document.getElementById('hl').innerHTML=html;
+}
+function drawAll(){drawVG();drawTK();drawEv();drawTeams();drawStand();drawRank();drawHL();
+  const t=UPD?`試合結果：${UPD} 更新（全${Object.keys(RM).length}試合）`:LOADED?'試合結果を読み込めませんでした':'';
+  document.getElementById('upd0').textContent=t+(IUPD?`／会場情報：${IUPD} 確認`:'');document.getElementById('upd1').textContent=t}
+const setSeg=(attr,val)=>document.querySelectorAll(`[data-${attr}]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]==val));
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  if(b.dataset.g){G=b.dataset.g;setSeg('g',G);drawEv()}
+  else if(b.dataset.tg){TG=b.dataset.tg;setSeg('tg',TG);drawTeams()}
+  else if(b.dataset.sg){SG=b.dataset.sg;setSeg('sg',SG);drawStand()}
+  else if(b.dataset.rg){RG=b.dataset.rg;setSeg('rg',RG);drawRank()}
+  else if(b.dataset.hg){HG=b.dataset.hg;setSeg('hg',HG);drawHL()}
+  else if(b.dataset.rt){RT=b.dataset.rt;setSeg('rt',RT);drawRank()}
+  else if(b.dataset.fav){const k=b.dataset.fav;fav.has(k)?fav.delete(k):fav.add(k);saveFav();drawAll()}
+  else if(b.dataset.filter){TEAM=b.dataset.filter;sel.value=TEAM;G='A';setSeg('g','A');drawEv();go('schedule')}
+  else if(b.dataset.jump){const k=b.dataset.jump;TG=k[0];setSeg('tg',TG);drawTeams();go('teams');const el=document.getElementById('t-'+k);if(el){el.scrollIntoView({block:'center'});el.classList.add('hl')}}
+});
+sel.addEventListener('change',()=>{TEAM=sel.value;drawEv()});
+document.getElementById('favOnly').addEventListener('change',drawEv);
+document.getElementById('hidePast').addEventListener('change',drawEv);
+const VIEWS=['schedule','standings','ranking','teams','venues','tickets','watch'];
+function show(h,target){h=(h||'').replace('#','');let id=h;if(h.startsWith('v-')){id='venues';target=target||h}if(h.startsWith('t-')){id='teams'}if(!VIEWS.includes(id))id='schedule';
+  for(const v of VIEWS){const el=document.getElementById(v);el.hidden=v!=id}
+  document.querySelector('header.hero').hidden=id!='schedule';
+  document.querySelectorAll('nav.top a').forEach(a=>{const on=a.dataset.tab==id;a.setAttribute('aria-selected',on);if(on)a.scrollIntoView({block:'nearest',inline:'nearest'})});
+  const t=target&&document.getElementById(target);if(t){t.scrollIntoView({block:'start'})}else{try{window.scrollTo(0,0)}catch(e){}}
+}
+const go=(id,target)=>{if(location.hash!=='#'+id){history.pushState(null,'','#'+id)}show(id,target)};
+addEventListener('hashchange',()=>show(location.hash));addEventListener('popstate',()=>show(location.hash));
+show(location.hash);
+drawAll();
+const loadJS=(f,v,cb)=>{const t=document.createElement('script');t.src=f+'?v='+Date.now();t.onload=()=>cb(window[v]||null);t.onerror=()=>cb(null);document.body.appendChild(t)};
+loadJS('info.js','SJ_INFO',j=>{if(j){for(const [k,v] of Object.entries(j.venues||{}))INFO[k]=Object.assign(INFO[k]||{},v);IUPD=j.updated||'';drawAll()}});
+loadJS('results.js','SJ_RESULTS',j=>{if(j){prep(j.results||[]);UPD=j.updated||''}LOADED=true;drawAll()});
+}
+</script>
+</body>
+</html>
